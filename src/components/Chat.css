@@ -975,3 +975,277 @@
 .chat-empty-state p {
   margin: 0;
 }
+
+/* ── Metric vs time chart ──────────────────────────────────────────────────── */
+.metric-vs-time-chart {
+  margin: 1rem 0 0.4rem;
+  padding: 1rem 0.5rem 0.5rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.metric-vs-time-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+  margin: 0 0 0.6rem 0.5rem;
+}
+
+.metric-vs-time-enlarged {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 2rem;
+}
+
+.metric-vs-time-enlarged-inner {
+  background: rgba(15, 15, 35, 0.98);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 1.25rem;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow: auto;
+}
+
+.metric-vs-time-enlarged-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.metric-vs-time-download-btn,
+.metric-vs-time-close-btn {
+  padding: 0.4rem 0.75rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.metric-vs-time-close-btn {
+  margin-left: auto;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+/* ── Play video card ─────────────────────────────────────────────────────── */
+.play-video-card {
+  display: inline-flex;
+  flex-direction: column;
+  max-width: 320px;
+  margin: 0.75rem 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.play-video-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.play-video-card-thumb {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+}
+
+.play-video-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.play-video-card-title {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.35;
+}
+
+.play-video-card-hint {
+  padding: 0 0.85rem 0.65rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.play-video-card-enlarged {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.play-video-card-enlarged-inner {
+  position: relative;
+  background: rgba(15, 15, 35, 0.98);
+  border-radius: 16px;
+  padding: 1.5rem;
+  max-width: 90vw;
+}
+
+.play-video-card-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.play-video-card-enlarged-img {
+  max-width: 100%;
+  border-radius: 10px;
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.play-video-card-enlarged-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: #fff;
+}
+
+.play-video-card-enlarged-link {
+  color: #93c5fd;
+  font-size: 0.9rem;
+}
+
+/* ── Generated image (tool) ──────────────────────────────────────────────── */
+.chat-generated-image-wrap {
+  margin: 0.75rem 0;
+}
+
+.chat-generated-image-wrap img {
+  max-width: 100%;
+  max-height: 320px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  display: block;
+}
+
+.chat-generated-image-wrap img:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.chat-generated-image-actions {
+  margin-top: 0.5rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat-generated-image-actions button {
+  padding: 0.35rem 0.65rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.chat-generated-image-enlarged {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 2rem;
+}
+
+.chat-generated-image-enlarged img {
+  max-width: 95vw;
+  max-height: 95vh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.chat-generated-image-enlarged-actions {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* ── Stats card (compute_stats_json) ───────────────────────────────────────── */
+.stats-card {
+  margin: 0.75rem 0;
+  padding: 1rem 1.25rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.9);
+}
+.stats-card-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: #fff;
+}
+.stats-card-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1.5rem;
+  font-size: 0.85rem;
+}
+.stats-card-grid span:nth-child(odd) {
+  color: rgba(255, 255, 255, 0.6);
+}
+.stats-card-grid span:nth-child(even) {
+  font-weight: 500;
+}
+
+/* ── JSON chip ────────────────────────────────────────────────────────────── */
+.json-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.6rem;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  border-radius: 20px;
+  max-width: 100%;
+}
+
+.json-chip-icon { font-size: 0.95rem; }
+.json-chip-name { font-size: 0.82rem; font-weight: 600; color: #fcd34d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+.json-chip-meta { font-size: 0.73rem; color: rgba(252, 211, 77, 0.6); }
+.json-chip-remove { background: none; border: none; color: rgba(252, 211, 77, 0.7); font-size: 1rem; cursor: pointer; padding: 0; }
+.json-chip-remove:hover { color: #fcd34d; }
+
+.msg-json-badge {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  padding: 0.2rem 0.55rem;
+  background: rgba(251, 191, 36, 0.15);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 12px;
+  font-size: 0.72rem;
+  color: #fcd34d;
+}

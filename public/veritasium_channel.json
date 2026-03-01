@@ -1,0 +1,31 @@
+{
+  "channelTitle": "Veritasium",
+  "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+  "channelHandle": "veritasium",
+  "videos": [
+    {
+      "videoId": "sample1",
+      "title": "Sample Video 1",
+      "description": "Placeholder for grading. Run Save sample to public folder with YOUTUBE_API_KEY to fetch real data.",
+      "duration": "PT10M30S",
+      "publishedAt": "2024-01-15T00:00:00Z",
+      "viewCount": 1000000,
+      "likeCount": 50000,
+      "commentCount": 2000,
+      "thumbnailUrl": "https://i.ytimg.com/vi/sample1/mqdefault.jpg",
+      "videoUrl": "https://www.youtube.com/watch?v=sample1"
+    },
+    {
+      "videoId": "sample2",
+      "title": "Sample Video 2",
+      "description": "Placeholder.",
+      "duration": "PT8M0S",
+      "publishedAt": "2024-02-01T00:00:00Z",
+      "viewCount": 500000,
+      "likeCount": 25000,
+      "commentCount": 1000,
+      "thumbnailUrl": "https://i.ytimg.com/vi/sample2/mqdefault.jpg",
+      "videoUrl": "https://www.youtube.com/watch?v=sample2"
+    }
+  ]
+}

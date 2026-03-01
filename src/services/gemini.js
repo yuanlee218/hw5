@@ -1,9 +1,10 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { CSV_TOOL_DECLARATIONS } from './csvTools';
+import { YOUTUBE_TOOL_DECLARATIONS } from './youtubeChatTools';
 
 const genAI = new GoogleGenerativeAI(process.env.REACT_APP_GEMINI_API_KEY || '');
 
-const MODEL = 'gemini-2.0-flash';
+const MODEL = 'gemini-3-flash-preview';
 
 const SEARCH_TOOL = { googleSearch: {} };
 const CODE_EXEC_TOOL = { codeExecution: {} };
@@ -23,6 +24,14 @@ async function loadSystemPrompt() {
   return cachedPrompt;
 }
 
+function buildSystemInstructionWithUser(systemInstruction, userContext) {
+  const nameParts = [userContext?.firstName, userContext?.lastName].filter(Boolean);
+  const nameLine = nameParts.length
+    ? `The user you are talking to is ${nameParts.join(' ')}. Address them by name in your first message in this conversation.\n\n`
+    : '';
+  return nameLine + systemInstruction;
+}
+
 // Yields:
 //   { type: 'text', text }           — streaming text chunks
 //   { type: 'fullResponse', parts }  — when code was executed; replaces streamed text
@@ -33,8 +42,9 @@ async function loadSystemPrompt() {
 // useCodeExecution: pass true to use codeExecution tool (CSV/analysis),
 //                   false (default) to use googleSearch tool.
 // Note: Gemini does not support both tools simultaneously.
-export const streamChat = async function* (history, newMessage, imageParts = [], useCodeExecution = false) {
-  const systemInstruction = await loadSystemPrompt();
+export const streamChat = async function* (history, newMessage, imageParts = [], useCodeExecution = false, userContext = null) {
+  let systemInstruction = await loadSystemPrompt();
+  if (userContext) systemInstruction = buildSystemInstructionWithUser(systemInstruction, userContext);
   const tools = useCodeExecution ? [CODE_EXEC_TOOL] : [SEARCH_TOOL];
   const model = genAI.getGenerativeModel({
     model: MODEL,
@@ -121,18 +131,33 @@ export const streamChat = async function* (history, newMessage, imageParts = [],
   }
 };
 
-// ── Function-calling chat for CSV tools ───────────────────────────────────────
-// Gemini picks a tool + args → executeFn runs it client-side (free) → Gemini
-// receives the result and returns a natural-language answer.
-//
-// executeFn(toolName, args) → plain JS object with the result
-// Returns the final text response from the model.
+// ── Function-calling chat: CSV + YouTube tools, optional user context ────────
+// allToolDeclarations: CSV + YouTube (generateImage, plot_metric_vs_time, play_video, compute_stats_json)
+// executeFn(toolName, args) → plain JS object (or { _chartType, ... } for UI)
+// Returns { text, charts, toolCalls }.
+
+const ALL_CHAT_TOOL_DECLARATIONS = [...CSV_TOOL_DECLARATIONS, ...YOUTUBE_TOOL_DECLARATIONS];
 
 export const chatWithCsvTools = async (history, newMessage, csvHeaders, executeFn) => {
-  const systemInstruction = await loadSystemPrompt();
+  return chatWithTools(history, newMessage, { csvHeaders, executeFn });
+};
+
+export const chatWithTools = async (history, newMessage, options = {}) => {
+  const {
+    csvHeaders,
+    channelVideos,
+    userContext,
+    executeFn,
+    onChartsUpdate,
+    onToolCallsUpdate,
+  } = options;
+
+  let systemInstruction = await loadSystemPrompt();
+  if (userContext) systemInstruction = buildSystemInstructionWithUser(systemInstruction, userContext);
+
   const model = genAI.getGenerativeModel({
     model: MODEL,
-    tools: [{ functionDeclarations: CSV_TOOL_DECLARATIONS }],
+    tools: [{ functionDeclarations: ALL_CHAT_TOOL_DECLARATIONS }],
   });
 
   const baseHistory = history.map((m) => ({
@@ -153,34 +178,34 @@ export const chatWithCsvTools = async (history, newMessage, csvHeaders, executeF
 
   const chat = model.startChat({ history: chatHistory });
 
-  // Include column names so the model can match user intent to exact column names
-  const msgWithContext = csvHeaders?.length
-    ? `[CSV columns: ${csvHeaders.join(', ')}]\n\n${newMessage}`
-    : newMessage;
+  let contextPrefix = '';
+  if (csvHeaders?.length) contextPrefix += `[CSV columns: ${csvHeaders.join(', ')}]\n\n`;
+  if (channelVideos?.length) {
+    contextPrefix += `[YouTube channel JSON loaded: ${channelVideos.length} videos. Fields: title, description, duration, publishedAt, viewCount, likeCount, commentCount, videoUrl, thumbnailUrl, videoId.]\n\n`;
+  }
+  const msgWithContext = contextPrefix + newMessage;
 
   let response = (await chat.sendMessage(msgWithContext)).response;
 
-  // Accumulate chart payloads and a log of every tool call made
   const charts = [];
   const toolCalls = [];
 
-  // Function-calling loop (Gemini may chain multiple tool calls)
-  for (let round = 0; round < 5; round++) {
+  for (let round = 0; round < 8; round++) {
     const parts = response.candidates?.[0]?.content?.parts || [];
     const funcCall = parts.find((p) => p.functionCall);
     if (!funcCall) break;
 
     const { name, args } = funcCall.functionCall;
-    console.log('[CSV Tool]', name, args);
-    const toolResult = executeFn(name, args);
-    console.log('[CSV Tool result]', toolResult);
+    console.log('[Chat Tool]', name, args);
+    const toolResult = await Promise.resolve(executeFn(name, args));
+    console.log('[Chat Tool result]', toolResult);
 
-    // Log the call for persistence
     toolCalls.push({ name, args, result: toolResult });
+    if (typeof onToolCallsUpdate === 'function') onToolCallsUpdate([...toolCalls]);
 
-    // Capture chart payloads so the UI can render them
     if (toolResult?._chartType) {
       charts.push(toolResult);
+      if (typeof onChartsUpdate === 'function') onChartsUpdate([...charts]);
     }
 
     response = (
